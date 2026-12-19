@@ -418,10 +418,8 @@
       const s = document.getElementById("goalStartMonth");
       const e = document.getElementById("goalEndMonth");
       if (s && !s.options.length) {
-        const opts = MONTHS.map((m, i) => `<option value="${i}">Từ ${m}</option>`).join("");
-        const optsEnd = MONTHS.map((m, i) => `<option value="${i}">Đến ${m}</option>`).join("");
-        s.innerHTML = opts;
-        e.innerHTML = optsEnd;
+        s.innerHTML = MONTHS.map((m, i) => `<option value="${i}">Từ ${m}</option>`).join("");
+        e.innerHTML = MONTHS.map((m, i) => `<option value="${i}">Đến ${m}</option>`).join("");
         s.value = 0;
         e.value = 5;
       }
