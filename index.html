@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Tài Chính 2027</title>
+  <title>Tài Chính 2027 — Cá Nhân</title>
   <style>
     :root {
       --bg: #f6f7f9;
@@ -23,7 +23,7 @@
       margin: 0;
       background: var(--bg);
       color: var(--text);
-      padding: 14px 14px 86px;
+      padding: 14px 14px 90px;
       display: flex;
       justify-content: center;
     }
@@ -47,12 +47,37 @@
     .stats-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
     .stat-mini { background: rgba(255,255,255,0.14); border-radius: 12px; padding: 9px; }
     .stat-mini span { display: block; font-size: 0.72rem; opacity: 0.85; }
-    .stat-mini strong { font-size: 0.92rem; }
+    .stat-mini strong { font-size: 0.9rem; }
 
     h2, h3 { margin: 0 0 10px; font-size: 1rem; }
     .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
     .row.between { justify-content: space-between; }
-    .muted { color: var(--muted); font-size: 0.84rem; }
+    .muted { color: var(--muted); font-size: 0.82rem; }
+
+    /* 4 nút trừ nhanh trực quan */
+    .plan-pills { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    button.plan-pill {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 5px;
+      width: 100%;
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 10px 11px;
+      font-size: 0.82rem;
+      color: #1f2937;
+      text-align: left;
+      cursor: pointer;
+    }
+    button.plan-pill:active { transform: scale(0.98); background: #f1f5f9; }
+    .pill-top { display: flex; justify-content: space-between; width: 100%; align-items: center; }
+    .pill-amt { font-size: 0.78rem; color: var(--muted); }
+    .pill-amt.over { color: var(--bad); font-weight: 700; }
+    .pill-mini-bar { width: 100%; height: 5px; background: #e5e7eb; border-radius: 999px; overflow: hidden; }
+    .pill-mini-fill { height: 100%; background: var(--accent); border-radius: 999px; transition: width 0.2s; }
+    .pill-mini-fill.over { background: var(--bad); }
 
     input, select, button {
       font-size: 0.92rem;
@@ -68,13 +93,24 @@
     button.soft { background: var(--accent-soft); color: #115e59; border-color: transparent; }
     button.danger { background: #fee2e2; color: var(--bad); border-color: transparent; }
     button.sm { padding: 6px 10px; font-size: 0.8rem; }
+    button.del-btn {
+      border: none;
+      background: #fee2e2;
+      color: var(--bad);
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
 
     /* Lịch 12 tháng */
     .months-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px; }
     .m-btn { padding: 8px 4px; font-size: 0.82rem; text-align: center; }
     .m-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .m-btn.paid { border-color: #6ee7b7; background: #ecfdf5; color: #065f46; }
+    .m-btn.paid.active { background: var(--accent); color: #fff; }
 
-    .table-wrap { max-height: 300px; overflow-y: auto; border: 1px solid var(--line); border-radius: 12px; }
+    .table-wrap { max-height: 310px; overflow-y: auto; border: 1px solid var(--line); border-radius: 12px; }
     table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
     th, td { padding: 7px 6px; border-bottom: 1px solid #f1f5f9; text-align: left; }
     th { position: sticky; top: 0; background: #f8fafc; z-index: 1; font-size: 0.78rem; color: var(--muted); }
@@ -94,8 +130,9 @@
 
     /* Giao dịch */
     .tx-item { display: flex; justify-content: space-between; align-items: center; padding: 9px 0; border-bottom: 1px solid #f3f4f6; gap: 8px; }
-    .amt-out { color: var(--bad); font-weight: 700; }
-    .amt-in { color: var(--ok); font-weight: 700; }
+    .tx-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .amt-out { color: var(--bad); font-weight: 700; font-size: 0.88rem; }
+    .amt-in { color: var(--ok); font-weight: 700; font-size: 0.88rem; }
 
     /* FAB */
     .fab {
@@ -138,11 +175,11 @@
     <!-- TAB 1: TỔNG QUAN -->
     <div class="section active" id="sec-home">
       <div class="card hero">
-        <div class="hero-label" id="homeMonthLabel">Có thể tiêu trong tháng 01/2027</div>
-        <div class="hero-big" id="canSpendVal">0</div>
-        <div class="hero-sub">Tổng tiền đang có: <strong id="totalWealthVal">0</strong></div>
+        <div class="hero-label" id="homeMonthLabel">Có thể tiêu trong tháng T1/2027</div>
+        <div class="hero-big" id="canSpendVal">25.300 CZK</div>
+        <div class="hero-sub">Tổng tiền đang có: <strong id="totalWealthVal">55.000 CZK</strong></div>
         <div class="stats-3">
-          <div class="stat-mini"><span>Đã chi tháng</span><strong id="monthExpenseVal">0</strong></div>
+          <div class="stat-mini"><span>Đã chi sinh hoạt</span><strong id="monthExpenseVal">0</strong></div>
           <div class="stat-mini"><span>Nạp hũ & DCA</span><strong id="monthInvestVal">0</strong></div>
           <div class="stat-mini"><span>Lương tạm tính</span><strong id="estSalaryVal">0</strong></div>
         </div>
@@ -150,8 +187,16 @@
 
       <div class="card">
         <div class="row between" style="margin-bottom:8px;">
-          <h3 style="margin:0;">Giao dịch gần đây</h3>
-          <select id="homeMonthFilter" style="width:auto;" onchange="renderAll()"></select>
+          <h3 style="margin:0;">Khung chuẩn tháng (25.300 CZK)</h3>
+          <span class="muted">Chạm để trừ nhanh</span>
+        </div>
+        <div class="plan-pills" id="quickBucketPills"></div>
+      </div>
+
+      <div class="card">
+        <div class="row between" style="margin-bottom:8px;">
+          <h3 style="margin:0;">Giao dịch tháng</h3>
+          <select id="homeMonthFilter" style="width:auto;" onchange="syncSelectedMonthFromHome()"></select>
         </div>
         <div id="txList"></div>
       </div>
@@ -169,7 +214,7 @@
           <table>
             <thead>
               <tr>
-                <th style="width:54px;">Ngày</th>
+                <th style="width:46px;">Ngày</th>
                 <th>Lương / DT</th>
                 <th>Bo</th>
                 <th>Ghi chú</th>
@@ -179,9 +224,9 @@
           </table>
         </div>
         <div class="summary-3">
-          <div class="sum-line"><span>Tổng lương (DT ÷ 2)</span><strong id="sumSalary">0</strong></div>
-          <div class="sum-line"><span>Tổng bo</span><strong id="sumTip">0</strong></div>
-          <div class="sum-line total"><span>Tổng lương + bo</span><strong id="sumTotal">0</strong></div>
+          <div class="sum-line"><span>Tổng lương (DT ÷ 2)</span><strong id="sumSalary">0 CZK</strong></div>
+          <div class="sum-line"><span>Tổng bo</span><strong id="sumTip">0 CZK</strong></div>
+          <div class="sum-line total"><span>Tổng lương + bo</span><strong id="sumTotal">0 CZK</strong></div>
         </div>
       </div>
     </div>
@@ -189,23 +234,24 @@
     <!-- TAB 3: MỤC TIÊU & DCA -->
     <div class="section" id="sec-goals">
       <div class="card">
-        <h3>Hũ mục tiêu</h3>
+        <h3>Hũ mục tiêu 2027</h3>
         <div id="goalsList"></div>
         <div class="grid-2" style="margin-top:8px;">
-          <input id="goalName" placeholder="Tên hũ (VD: Dự phòng)" />
-          <input id="goalTarget" type="number" placeholder="Mục tiêu" />
+          <input id="goalName" placeholder="Tên hũ mới..." />
+          <input id="goalTarget" type="number" placeholder="Mục tiêu (CZK)" />
         </div>
         <button class="primary sm" style="margin-top:8px; width:100%;" onclick="addGoal()">+ Thêm hũ mục tiêu</button>
       </div>
 
       <div class="card">
-        <h3>Đầu tư & Biểu đồ DCA</h3>
+        <h3>Đầu tư & Biểu đồ DCA (Quy đổi CZK)</h3>
         <div id="dcaChartWrap" style="margin-bottom:10px;"></div>
-        <div class="grid-2">
-          <input id="dcaAsset" placeholder="Mã (VD: ETF, BTC)" />
-          <input id="dcaAmount" type="number" placeholder="Số tiền nạp" />
+        <div class="grid-2" style="margin-bottom:6px;">
+          <input id="dcaAsset" placeholder="Mã (FPT, MBB, BTC...)" />
+          <input id="dcaAmount" type="number" placeholder="Số tiền (CZK)" />
         </div>
-        <button class="primary sm" style="margin-top:8px; width:100%;" onclick="addDca()">+ Ghi nhận lần DCA</button>
+        <input id="dcaDate" type="date" style="margin-bottom:8px;" />
+        <button class="primary sm" style="width:100%;" onclick="addDca()">+ Ghi nhận lần DCA</button>
         <div id="dcaList" style="margin-top:8px;"></div>
       </div>
     </div>
@@ -229,7 +275,7 @@
           </div>
         </div>
         <div style="margin-top:8px;">
-          <label class="muted">Quỹ thực có ban đầu (tiền mặt / tài khoản đầu năm)</label>
+          <label class="muted">Quỹ tiền mặt / tài khoản hiện có</label>
           <input id="cfgCash" type="number" onchange="saveSettings()" />
         </div>
       </div>
@@ -242,6 +288,7 @@
           <button class="primary" style="flex:1;" onclick="exportCSV()">Xuất CSV</button>
         </div>
         <input type="file" id="importFile" accept=".json" style="display:none;" onchange="importJSON(event)" />
+        <button class="danger sm" style="margin-top:12px; width:100%;" onclick="resetTo2027Plan()">↺ Khôi phục mặc định kế hoạch 2027</button>
       </div>
     </div>
   </div>
@@ -253,20 +300,30 @@
   <div class="modal-bg" id="txModal" onclick="if(event.target===this) closeModal()">
     <div class="modal">
       <div class="row between">
-        <h3 style="margin:0;">Thêm giao dịch</h3>
+        <h3 id="modalTitle" style="margin:0;">Thêm giao dịch nhanh</h3>
         <button class="sm" onclick="closeModal()">✕</button>
       </div>
       <div class="grid-2">
         <select id="txType">
-          <option value="expense">Chi tiêu</option>
+          <option value="expense">Chi sinh hoạt</option>
           <option value="income">Thu nhập khác</option>
         </select>
         <input id="txDate" type="date" />
       </div>
       <div class="grid-2">
-        <input id="txCategory" placeholder="Danh mục (Ăn, Nhà...)" />
-        <input id="txAmount" type="number" placeholder="Số tiền" />
+        <input id="txCategory" list="catPresets" placeholder="Danh mục..." />
+        <input id="txAmount" type="number" placeholder="Số tiền (CZK)" />
       </div>
+      <datalist id="catPresets">
+        <option value="Tiền nhà"></option>
+        <option value="Góp chung ny"></option>
+        <option value="Mạng"></option>
+        <option value="Cắt tóc"></option>
+        <option value="Mua gạo"></option>
+        <option value="Ăn uống"></option>
+        <option value="Đi chơi ny"></option>
+        <option value="Ăn vặt"></option>
+      </datalist>
       <input id="txNote" placeholder="Ghi chú (tuỳ chọn)" />
       <button class="primary" onclick="saveTx()">Lưu giao dịch</button>
     </div>
@@ -281,34 +338,46 @@
   </nav>
 
   <script>
-    const KEY = "finance_2027_v1";
+    const KEY = "finance_2027_personal_v2";
     const YEAR = 2027;
     const MONTHS = ["T1","T2","T3","T4","T5","T6","T7","T8","T9","T10","T11","T12"];
 
+    const QUICK_BUCKETS = [
+      { key: "fixed",  icon: "🏠", label: "Cố định",    budget: 11300, cats: ["Tiền nhà", "Góp chung ny", "Mạng", "Cắt tóc", "Mua gạo", "Cố định"] },
+      { key: "food",   icon: "🍚", label: "Ăn chính",   budget: 8500,  cats: ["Ăn uống", "Ăn chính"] },
+      { key: "dating", icon: "❤️", label: "Đi chơi ny", budget: 4000,  cats: ["Đi chơi ny"] },
+      { key: "snacks", icon: "🥤", label: "Ăn vặt",     budget: 1500,  cats: ["Ăn vặt"] }
+    ];
+
     const defaultState = () => ({
-      settings: { currency: "CZK", budget: 15000, cash: 0 },
+      settings: { currency: "CZK", budget: 25300, cash: 55000 },
       transactions: [],
-      shifts: {},     // { "2027-01": { paid: false, days: { 1: { rev: 0, tip: 0, note: "" } } } }
+      shifts: {},
       goals: [
-        { id: 1, name: "Quỹ dự phòng", current: 0, target: 50000 },
-        { id: 2, name: "Du lịch / Về nhà", current: 0, target: 30000 }
+        { id: 1, name: "Trả dì (Tết 50k + cuối năm 50k)", current: 0, target: 100000 },
+        { id: 2, name: "Học phí T6", current: 0, target: 95000 },
+        { id: 3, name: "Gia hạn T9", current: 0, target: 65000 }
       ],
       dca: []
     });
 
     let state = loadState();
-    let selectedMonth = new Date().getMonth(); // 0..11
+    let selectedMonth = 0;
 
     function loadState() {
       try {
-        return { ...defaultState(), ...JSON.parse(localStorage.getItem(KEY) || "{}") };
-      } catch { return defaultState(); }
+        const raw = localStorage.getItem(KEY) || localStorage.getItem("finance_2027_v1");
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        return { ...defaultState(), ...parsed, settings: { ...defaultState().settings, ...(parsed.settings || {}) } };
+      } catch {
+        return defaultState();
+      }
     }
-    function saveState() { localStorage.setItem(KEY, JSON.stringify(state)); }
 
-    function fmt(n) {
-      return `${Number(n || 0).toLocaleString("vi-VN")} ${state.settings.currency}`;
-    }
+    function saveState() { localStorage.setItem(KEY, JSON.stringify(state)); }
+    function fmt(n) { return `${Number(n || 0).toLocaleString("vi-VN")} ${state.settings.currency}`; }
+    function monthKey(mIdx) { return `${YEAR}-${String(mIdx + 1).padStart(2, "0")}`; }
 
     function switchTab(tab) {
       document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
@@ -317,15 +386,21 @@
       renderAll();
     }
 
-    function monthKey(mIdx) { return `${YEAR}-${String(mIdx + 1).padStart(2, "0")}`; }
+    function syncSelectedMonthFromHome() {
+      selectedMonth = Number(document.getElementById("homeMonthFilter").value || 0);
+      renderAll();
+    }
 
+    // Chặn số âm / NaN để không bao giờ ra -34 CZK
     function getShiftSummary(mIdx) {
       const mk = monthKey(mIdx);
       const mData = state.shifts[mk] || { paid: false, days: {} };
       let revSum = 0, tipSum = 0;
       Object.values(mData.days || {}).forEach(d => {
-        revSum += Number(d.rev || 0);
-        tipSum += Number(d.tip || 0);
+        const rev = Number(d?.rev);
+        const tip = Number(d?.tip);
+        if (Number.isFinite(rev) && rev > 0) revSum += rev;
+        if (Number.isFinite(tip) && tip > 0) tipSum += tip;
       });
       const salary = revSum / 2;
       return { revSum, salary, tipSum, total: salary + tipSum, paid: !!mData.paid };
@@ -333,14 +408,17 @@
 
     function renderMonthsGrid() {
       const g = document.getElementById("monthsGrid");
-      g.innerHTML = MONTHS.map((label, i) =>
-        `<button class="m-btn ${i === selectedMonth ? "active" : ""}" onclick="selectMonth(${i})">${label}</button>`
-      ).join("");
+      g.innerHTML = MONTHS.map((label, i) => {
+        const paid = getShiftSummary(i).paid;
+        return `<button class="m-btn ${paid ? "paid" : ""} ${i === selectedMonth ? "active" : ""}" onclick="selectMonth(${i})">${label}${paid ? " ✓" : ""}</button>`;
+      }).join("");
     }
 
     function selectMonth(i) {
       selectedMonth = i;
-      renderDiary();
+      const sel = document.getElementById("homeMonthFilter");
+      if (sel) sel.value = i;
+      renderAll();
     }
 
     function renderDiary() {
@@ -355,8 +433,8 @@
         const rec = mData.days[d] || { rev: "", tip: "", note: "" };
         rows += `<tr>
           <td><strong>${d}</strong></td>
-          <td><input type="number" value="${rec.rev}" placeholder="0" onchange="updateShift(${d},'rev',this.value)" /></td>
-          <td><input type="number" value="${rec.tip}" placeholder="0" onchange="updateShift(${d},'tip',this.value)" /></td>
+          <td><input type="number" min="0" value="${rec.rev}" placeholder="0" onchange="updateShift(${d},'rev',this.value)" /></td>
+          <td><input type="number" min="0" value="${rec.tip}" placeholder="0" onchange="updateShift(${d},'tip',this.value)" /></td>
           <td><input value="${rec.note || ""}" placeholder="..." onchange="updateShift(${d},'note',this.value)" /></td>
         </tr>`;
       }
@@ -376,7 +454,12 @@
       const mk = monthKey(selectedMonth);
       if (!state.shifts[mk]) state.shifts[mk] = { paid: false, days: {} };
       if (!state.shifts[mk].days[day]) state.shifts[mk].days[day] = { rev: "", tip: "", note: "" };
-      state.shifts[mk].days[day][field] = field === "note" ? val : (val === "" ? "" : Number(val));
+      if (field === "note") {
+        state.shifts[mk].days[day].note = val;
+      } else {
+        const num = Number(val);
+        state.shifts[mk].days[day][field] = (val === "" || !Number.isFinite(num) || num < 0) ? "" : num;
+      }
       saveState();
       renderDiary();
       renderHome();
@@ -390,23 +473,43 @@
       if (!state.shifts[mk]) state.shifts[mk] = { paid: true, days: {} };
       state.shifts[mk].paid = true;
       saveState();
+      renderSettingsForm();
       renderAll();
     }
 
     function openModal() {
       const mk = monthKey(selectedMonth);
+      document.getElementById("modalTitle").textContent = "Thêm giao dịch nhanh";
+      document.getElementById("txType").value = "expense";
       document.getElementById("txDate").value = `${mk}-01`;
+      document.getElementById("txCategory").value = "";
+      document.getElementById("txAmount").value = "";
+      document.getElementById("txNote").value = "";
       document.getElementById("txModal").classList.add("open");
     }
+
+    function openQuickDeduct(bucketKey) {
+      const b = QUICK_BUCKETS.find(x => x.key === bucketKey) || QUICK_BUCKETS[1];
+      const mk = monthKey(selectedMonth);
+      document.getElementById("modalTitle").textContent = `${b.icon} Trừ khoản: ${b.label}`;
+      document.getElementById("txType").value = "expense";
+      document.getElementById("txDate").value = `${mk}-01`;
+      document.getElementById("txCategory").value = b.cats[0];
+      document.getElementById("txAmount").value = "";
+      document.getElementById("txNote").value = b.label;
+      document.getElementById("txModal").classList.add("open");
+      setTimeout(() => document.getElementById("txAmount").focus(), 50);
+    }
+
     function closeModal() { document.getElementById("txModal").classList.remove("open"); }
 
     function saveTx() {
       const amount = Number(document.getElementById("txAmount").value);
-      if (!amount) return;
+      if (!Number.isFinite(amount) || amount <= 0) return;
       state.transactions.unshift({
         id: Date.now(),
         type: document.getElementById("txType").value,
-        date: document.getElementById("txDate").value,
+        date: document.getElementById("txDate").value || `${monthKey(selectedMonth)}-01`,
         category: document.getElementById("txCategory").value || "Khác",
         amount,
         note: document.getElementById("txNote").value || ""
@@ -414,6 +517,32 @@
       saveState();
       closeModal();
       renderAll();
+    }
+
+    function deleteTx(id) {
+      if (!confirm("Xóa giao dịch này?")) return;
+      state.transactions = state.transactions.filter(t => t.id !== id);
+      saveState();
+      renderAll();
+    }
+
+    function renderQuickBuckets(mTx) {
+      const wrap = document.getElementById("quickBucketPills");
+      if (!wrap) return;
+      wrap.innerHTML = QUICK_BUCKETS.map(b => {
+        const spent = mTx
+          .filter(t => t.type === "expense" && b.cats.includes(t.category))
+          .reduce((s, t) => s + (Number(t.amount) || 0), 0);
+        const pct = Math.min(100, Math.round((spent / Math.max(1, b.budget)) * 100));
+        const over = spent > b.budget;
+        return `<button type="button" class="plan-pill" onclick="openQuickDeduct('${b.key}')">
+          <span class="pill-top">
+            <span>${b.icon} <strong>${b.label}</strong></span>
+          </span>
+          <span class="pill-amt ${over ? "over" : ""}">${spent.toLocaleString("vi-VN")} / ${b.budget.toLocaleString("vi-VN")}</span>
+          <span class="pill-mini-bar"><span class="pill-mini-fill ${over ? "over" : ""}" style="width:${pct}%"></span></span>
+        </button>`;
+      }).join("");
     }
 
     function addGoal() {
@@ -424,20 +553,22 @@
       document.getElementById("goalName").value = "";
       document.getElementById("goalTarget").value = "";
       saveState();
-      renderGoals();
-      renderHome();
+      renderAll();
     }
 
     function depositGoal(id) {
-      const amt = Number(prompt("Số tiền nạp vào hũ:"));
+      const amt = Number(prompt("Số tiền nạp thêm vào hũ (nhập số âm nếu rút bớt):"));
       if (!amt) return;
       const g = state.goals.find(x => x.id === id);
       if (!g) return;
       g.current = Math.max(0, Number(g.current || 0) + amt);
-      state.transactions.unshift({
-        id: Date.now(), type: "expense", date: `${monthKey(selectedMonth)}-01`,
-        category: "Hũ: " + g.name, amount: amt, note: "Nạp mục tiêu"
-      });
+      saveState();
+      renderAll();
+    }
+
+    function deleteGoal(id) {
+      if (!confirm("Xóa hũ mục tiêu này?")) return;
+      state.goals = state.goals.filter(g => g.id !== id);
       saveState();
       renderAll();
     }
@@ -445,13 +576,17 @@
     function addDca() {
       const asset = (document.getElementById("dcaAsset").value || "DCA").trim().toUpperCase();
       const amount = Number(document.getElementById("dcaAmount").value);
-      if (!amount) return;
-      state.dca.unshift({ id: Date.now(), date: `${monthKey(selectedMonth)}-01`, asset, amount });
-      state.transactions.unshift({
-        id: Date.now() + 1, type: "expense", date: `${monthKey(selectedMonth)}-01`,
-        category: "Đầu tư DCA", amount, note: asset
-      });
+      const date = document.getElementById("dcaDate").value || `${monthKey(selectedMonth)}-01`;
+      if (!Number.isFinite(amount) || amount <= 0) return;
+      state.dca.unshift({ id: Date.now(), date, asset, amount });
       document.getElementById("dcaAmount").value = "";
+      saveState();
+      renderAll();
+    }
+
+    function deleteDca(id) {
+      if (!confirm("Xóa lần DCA này?")) return;
+      state.dca = state.dca.filter(d => d.id !== id);
       saveState();
       renderAll();
     }
@@ -461,16 +596,24 @@
       wrap.innerHTML = state.goals.map(g => {
         const pct = Math.min(100, Math.round((Number(g.current || 0) / Math.max(1, g.target)) * 100));
         return `<div class="goal-item">
-          <div class="row between"><strong>${g.name}</strong><span class="muted">${pct}%</span></div>
+          <div class="row between">
+            <strong>${g.name}</strong>
+            <div class="row" style="gap:6px;">
+              <span class="muted">${pct}%</span>
+              <button class="del-btn" onclick="deleteGoal(${g.id})">Xóa</button>
+            </div>
+          </div>
           <div class="bar-bg"><div class="bar-fill" style="width:${pct}%"></div></div>
           <div class="row between">
             <span class="muted">${fmt(g.current)} / ${fmt(g.target)}</span>
-            <button class="soft sm" onclick="depositGoal(${g.id})">+ Nạp</button>
+            <button class="soft sm" onclick="depositGoal(${g.id})">+ Nạp / Rút</button>
           </div>
         </div>`;
       }).join("");
 
-      // Biểu đồ DCA (SVG)
+      const dcaDateInput = document.getElementById("dcaDate");
+      if (!dcaDateInput.value) dcaDateInput.value = `${monthKey(selectedMonth)}-01`;
+
       const byMonth = MONTHS.map((_, i) => {
         const mk = monthKey(i);
         return state.dca.filter(x => (x.date || "").startsWith(mk)).reduce((s, x) => s + Number(x.amount || 0), 0);
@@ -485,46 +628,52 @@
       document.getElementById("dcaChartWrap").innerHTML =
         `<svg viewBox="0 0 468 106" style="width:100%; background:#f8fafc; border-radius:12px;">${bars}</svg>`;
 
-      document.getElementById("dcaList").innerHTML = state.dca.slice(0, 8).map(d =>
-        `<div class="tx-item"><span><strong>${d.asset}</strong> <span class="muted">${d.date}</span></span><strong>${fmt(d.amount)}</strong></div>`
-      ).join("") || `<div class="muted">Chưa có lần DCA nào.</div>`;
+      document.getElementById("dcaList").innerHTML = state.dca.map(d =>
+        `<div class="tx-item">
+          <span><strong>${d.asset}</strong> <span class="muted">${d.date}</span></span>
+          <div class="tx-right">
+            <strong>${fmt(d.amount)}</strong>
+            <button class="del-btn" onclick="deleteDca(${d.id})">Xóa</button>
+          </div>
+        </div>`
+      ).join("") || `<div class="muted">Chưa có lần DCA nào (nhớ quy đổi sang CZK trước khi nhập).</div>`;
     }
 
     function renderHome() {
       const sel = document.getElementById("homeMonthFilter");
       if (!sel.options.length) {
         sel.innerHTML = MONTHS.map((m, i) => `<option value="${i}">${m}/2027</option>`).join("");
-        sel.value = selectedMonth;
       }
-      const mIdx = Number(sel.value || 0);
-      const mk = monthKey(mIdx);
+      sel.value = selectedMonth;
+      const mk = monthKey(selectedMonth);
 
       const mTx = state.transactions.filter(t => (t.date || "").startsWith(mk));
       const expSum = mTx.filter(t => t.type === "expense").reduce((s, t) => s + Number(t.amount || 0), 0);
-      const incSum = mTx.filter(t => t.type === "income").reduce((s, t) => s + Number(t.amount || 0), 0);
-      const investSum = mTx.filter(t => t.category === "Đầu tư DCA" || t.category.startsWith("Hũ:")).reduce((s, t) => s + Number(t.amount || 0), 0);
+      const mDca = state.dca.filter(d => (d.date || "").startsWith(mk)).reduce((s, d) => s + Number(d.amount || 0), 0);
 
       const canSpend = Number(state.settings.budget || 0) - expSum;
-      const goalsTotal = state.goals.reduce((s, g) => s + Number(g.current || 0), 0);
-      const dcaTotal = state.dca.reduce((s, d) => s + Number(d.amount || 0), 0);
-      const netTx = state.transactions.reduce((s, t) => s + (t.type === "income" ? Number(t.amount) : -Number(t.amount)), 0);
-      const totalWealth = Number(state.settings.cash || 0) + netTx + goalsTotal + dcaTotal;
+      const totalNetTx = state.transactions.reduce((s, t) => s + (t.type === "income" ? Number(t.amount) : -Number(t.amount)), 0);
+      const totalWealth = Number(state.settings.cash || 0) + totalNetTx;
+      const estSal = getShiftSummary(selectedMonth).total;
 
-      const estSal = getShiftSummary(mIdx).total;
-
-      document.getElementById("homeMonthLabel").textContent = `Có thể tiêu trong tháng ${MONTHS[mIdx]}/2027`;
+      document.getElementById("homeMonthLabel").textContent = `Có thể tiêu trong tháng ${MONTHS[selectedMonth]}/2027`;
       document.getElementById("canSpendVal").textContent = fmt(canSpend);
       document.getElementById("totalWealthVal").textContent = fmt(totalWealth);
       document.getElementById("monthExpenseVal").textContent = fmt(expSum);
-      document.getElementById("monthInvestVal").textContent = fmt(investSum);
+      document.getElementById("monthInvestVal").textContent = fmt(mDca);
       document.getElementById("estSalaryVal").textContent = fmt(estSal);
 
-      document.getElementById("txList").innerHTML = mTx.slice(0, 12).map(t =>
+      renderQuickBuckets(mTx);
+
+      document.getElementById("txList").innerHTML = mTx.map(t =>
         `<div class="tx-item">
           <div><strong>${t.category}</strong> <span class="muted">${t.note || t.date}</span></div>
-          <span class="${t.type === "income" ? "amt-in" : "amt-out"}">${t.type === "income" ? "+" : "-"}${fmt(t.amount)}</span>
+          <div class="tx-right">
+            <span class="${t.type === "income" ? "amt-in" : "amt-out"}">${t.type === "income" ? "+" : "-"}${fmt(t.amount)}</span>
+            <button class="del-btn" onclick="deleteTx(${t.id})">Xóa</button>
+          </div>
         </div>`
-      ).join("") || `<div class="muted">Chưa có giao dịch tháng này.</div>`;
+      ).join("") || `<div class="muted">Chưa có giao dịch tháng này. Chạm 4 ô phía trên hoặc dấu + để thêm.</div>`;
     }
 
     function saveSettings() {
@@ -535,9 +684,16 @@
       renderAll();
     }
 
+    function resetTo2027Plan() {
+      if (!confirm("Đưa cài đặt về mặc định: 55.000 CZK tiền mặt, hạn mức 25.300 CZK và 3 hũ (Trả dì 100k, Học phí 95k, Gia hạn 65k)?")) return;
+      state = defaultState();
+      saveState();
+      renderSettingsForm();
+      renderAll();
+    }
+
     function exportJSON() {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
-      downloadBlob(blob, "tai-chinh-2027.json");
+      downloadBlob(new Blob([JSON.stringify(state, null, 2)], { type: "application/json" }), "tai-chinh-2027.json");
     }
 
     function importJSON(e) {
