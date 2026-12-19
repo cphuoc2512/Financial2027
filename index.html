@@ -43,6 +43,11 @@
     }
     .hero-label { font-size: 0.82rem; opacity: 0.88; }
     .hero-big { font-size: 2.15rem; font-weight: 800; margin: 4px 0 6px; letter-spacing: -0.5px; }
+    .hero-gross {
+      font-size: 0.88rem;
+      opacity: 0.92;
+      margin-bottom: 6px;
+    }
     .hero-sub-row {
       display: flex;
       justify-content: space-between;
@@ -69,7 +74,6 @@
     .row.between { justify-content: space-between; }
     .muted { color: var(--muted); font-size: 0.82rem; }
 
-    /* 4 nút trừ nhanh trực quan */
     .plan-pills { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     button.plan-pill {
       display: flex;
@@ -117,7 +121,6 @@
       font-weight: 700;
     }
 
-    /* Lịch 12 tháng */
     .months-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px; }
     .m-btn { padding: 8px 4px; font-size: 0.82rem; text-align: center; }
     .m-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
@@ -137,7 +140,6 @@
     }
     .sum-line.total { background: var(--accent-soft); color: #115e59; font-weight: 800; }
 
-    /* Hũ mục tiêu */
     .goal-item { border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin-bottom: 8px; }
     .goal-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; font-size: 0.76rem; color: var(--muted); }
     .tag { background: #f1f5f9; color: #334155; padding: 2px 8px; border-radius: 999px; font-weight: 600; }
@@ -145,13 +147,11 @@
     .bar-bg { height: 9px; background: #e5e7eb; border-radius: 999px; overflow: hidden; margin: 7px 0; }
     .bar-fill { height: 100%; background: var(--accent); border-radius: 999px; transition: width 0.2s; }
 
-    /* Giao dịch */
     .tx-item { display: flex; justify-content: space-between; align-items: center; padding: 9px 0; border-bottom: 1px solid #f3f4f6; gap: 8px; }
     .tx-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
     .amt-out { color: var(--bad); font-weight: 700; font-size: 0.88rem; }
     .amt-in { color: var(--ok); font-weight: 700; font-size: 0.88rem; }
 
-    /* FAB */
     .fab {
       position: fixed; right: 18px; bottom: 78px;
       width: 52px; height: 52px; border-radius: 999px;
@@ -160,7 +160,6 @@
       z-index: 20;
     }
 
-    /* Bottom nav */
     .nav {
       position: fixed; left: 0; right: 0; bottom: 0;
       background: #fff; border-top: 1px solid var(--line);
@@ -171,7 +170,6 @@
     .nav button { border: none; background: transparent; color: var(--muted); font-size: 0.75rem; padding: 6px 2px; }
     .nav button.active { color: var(--accent); font-weight: 800; }
 
-    /* Modal */
     .modal-bg {
       position: fixed; inset: 0; background: rgba(0,0,0,0.45);
       display: none; align-items: flex-end; justify-content: center; z-index: 50;
@@ -195,6 +193,7 @@
       <div class="card hero">
         <div class="hero-label" id="homeMonthLabel">Có thể tiêu trong tháng T1/2027</div>
         <div class="hero-big" id="canSpendVal">25.300 CZK</div>
+        <div class="hero-gross">Tổng tiền gốc (trước hũ & DCA): <strong id="grossCashVal">55.000 CZK</strong></div>
         <div class="hero-sub-row">
           <span>Tiền tự do (sau hũ & DCA): <strong id="freeCashVal">55.000 CZK</strong></span>
           <span class="hero-locked" id="lockedBadge">Đã trừ hũ/DCA: 0 CZK</span>
@@ -223,7 +222,7 @@
       </div>
     </div>
 
-    <!-- TAB 2: SỔ TAY (LỊCH 12 THÁNG + LƯƠNG/BO) -->
+    <!-- TAB 2: SỔ TAY -->
     <div class="section" id="sec-diary">
       <div class="card">
         <div class="row between" style="margin-bottom:8px;">
@@ -328,10 +327,8 @@
     </div>
   </div>
 
-  <!-- FAB NHẬP NHANH -->
   <button class="fab" onclick="openModal()">+</button>
 
-  <!-- MODAL NHẬP GIAO DỊCH -->
   <div class="modal-bg" id="txModal" onclick="if(event.target===this) closeModal()">
     <div class="modal">
       <div class="row between">
@@ -364,7 +361,6 @@
     </div>
   </div>
 
-  <!-- BOTTOM NAV -->
   <nav class="nav">
     <button class="active" data-tab="home" onclick="switchTab('home')">Tổng quan</button>
     <button data-tab="diary" onclick="switchTab('diary')">Sổ tay</button>
@@ -742,6 +738,7 @@
 
       document.getElementById("homeMonthLabel").textContent = `Có thể tiêu trong tháng ${MONTHS[selectedMonth]}/2027`;
       document.getElementById("canSpendVal").textContent = fmt(canSpend);
+      document.getElementById("grossCashVal").textContent = fmt(grossCash);
       document.getElementById("freeCashVal").textContent = fmt(freeCash);
       document.getElementById("lockedBadge").textContent = `Đã trừ hũ/DCA: ${fmt(lockedTotal)}`;
       document.getElementById("monthExpenseVal").textContent = fmt(expSum);
