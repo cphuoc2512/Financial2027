@@ -43,7 +43,22 @@
     }
     .hero-label { font-size: 0.82rem; opacity: 0.88; }
     .hero-big { font-size: 2.15rem; font-weight: 800; margin: 4px 0 6px; letter-spacing: -0.5px; }
-    .hero-sub { font-size: 0.92rem; opacity: 0.92; }
+    .hero-sub-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 0.9rem;
+      opacity: 0.95;
+    }
+    .hero-locked {
+      font-size: 0.8rem;
+      background: rgba(255,255,255,0.16);
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
     .stats-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
     .stat-mini { background: rgba(255,255,255,0.14); border-radius: 12px; padding: 9px; }
     .stat-mini span { display: block; font-size: 0.72rem; opacity: 0.85; }
@@ -72,7 +87,6 @@
       cursor: pointer;
     }
     button.plan-pill:active { transform: scale(0.98); background: #f1f5f9; }
-    .pill-top { display: flex; justify-content: space-between; width: 100%; align-items: center; }
     .pill-amt { font-size: 0.78rem; color: var(--muted); }
     .pill-amt.over { color: var(--bad); font-weight: 700; }
     .pill-mini-bar { width: 100%; height: 5px; background: #e5e7eb; border-radius: 999px; overflow: hidden; }
@@ -125,6 +139,9 @@
 
     /* Hũ mục tiêu */
     .goal-item { border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin-bottom: 8px; }
+    .goal-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; font-size: 0.76rem; color: var(--muted); }
+    .tag { background: #f1f5f9; color: #334155; padding: 2px 8px; border-radius: 999px; font-weight: 600; }
+    .tag.auto { background: #fef3c7; color: #92400e; }
     .bar-bg { height: 9px; background: #e5e7eb; border-radius: 999px; overflow: hidden; margin: 7px 0; }
     .bar-fill { height: 100%; background: var(--accent); border-radius: 999px; transition: width 0.2s; }
 
@@ -168,6 +185,7 @@
     .section { display: none; flex-direction: column; gap: 12px; }
     .section.active { display: flex; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
   </style>
 </head>
 <body>
@@ -177,10 +195,13 @@
       <div class="card hero">
         <div class="hero-label" id="homeMonthLabel">Có thể tiêu trong tháng T1/2027</div>
         <div class="hero-big" id="canSpendVal">25.300 CZK</div>
-        <div class="hero-sub">Tổng tiền đang có: <strong id="totalWealthVal">55.000 CZK</strong></div>
+        <div class="hero-sub-row">
+          <span>Tiền tự do (sau hũ & DCA): <strong id="freeCashVal">55.000 CZK</strong></span>
+          <span class="hero-locked" id="lockedBadge">Đã trừ hũ/DCA: 0 CZK</span>
+        </div>
         <div class="stats-3">
           <div class="stat-mini"><span>Đã chi sinh hoạt</span><strong id="monthExpenseVal">0</strong></div>
-          <div class="stat-mini"><span>Nạp hũ & DCA</span><strong id="monthInvestVal">0</strong></div>
+          <div class="stat-mini"><span>Hũ tháng này</span><strong id="monthGoalVal">0</strong></div>
           <div class="stat-mini"><span>Lương tạm tính</span><strong id="estSalaryVal">0</strong></div>
         </div>
       </div>
@@ -234,11 +255,25 @@
     <!-- TAB 3: MỤC TIÊU & DCA -->
     <div class="section" id="sec-goals">
       <div class="card">
-        <h3>Hũ mục tiêu 2027</h3>
+        <div class="row between" style="margin-bottom:8px;">
+          <h3 style="margin:0;">Hũ mục tiêu 2027</h3>
+          <span class="muted" id="goalAutoSummary"></span>
+        </div>
         <div id="goalsList"></div>
         <div class="grid-2" style="margin-top:8px;">
           <input id="goalName" placeholder="Tên hũ mới..." />
           <input id="goalTarget" type="number" placeholder="Mục tiêu (CZK)" />
+        </div>
+        <div class="grid-3" style="margin-top:6px;">
+          <select id="goalMode" onchange="toggleGoalAutoFields()">
+            <option value="manual">Tự bỏ tiền</option>
+            <option value="auto">Tự động trừ định kỳ</option>
+          </select>
+          <select id="goalStartMonth"></select>
+          <select id="goalEndMonth"></select>
+        </div>
+        <div id="goalAutoFields" style="display:none; margin-top:6px;">
+          <input id="goalAutoMonthly" type="number" placeholder="Số tiền tự động trừ / tháng (CZK)" />
         </div>
         <button class="primary sm" style="margin-top:8px; width:100%;" onclick="addGoal()">+ Thêm hũ mục tiêu</button>
       </div>
@@ -338,7 +373,7 @@
   </nav>
 
   <script>
-    const KEY = "finance_2027_personal_v2";
+    const KEY = "finance_2027_personal_v3";
     const YEAR = 2027;
     const MONTHS = ["T1","T2","T3","T4","T5","T6","T7","T8","T9","T10","T11","T12"];
 
@@ -354,9 +389,9 @@
       transactions: [],
       shifts: {},
       goals: [
-        { id: 1, name: "Trả dì (Tết 50k + cuối năm 50k)", current: 0, target: 100000 },
-        { id: 2, name: "Học phí T6", current: 0, target: 95000 },
-        { id: 3, name: "Gia hạn T9", current: 0, target: 65000 }
+        { id: 1, name: "Trả dì (Tết 50k + cuối năm 50k)", current: 0, target: 100000, mode: "manual", startMonth: 0, endMonth: 11, monthlyAuto: 0 },
+        { id: 2, name: "Học phí T6", current: 0, target: 95000, mode: "auto", startMonth: 2, endMonth: 5, monthlyAuto: 23750 },
+        { id: 3, name: "Gia hạn T9", current: 0, target: 65000, mode: "auto", startMonth: 6, endMonth: 8, monthlyAuto: 21667 }
       ],
       dca: []
     });
@@ -366,7 +401,7 @@
 
     function loadState() {
       try {
-        const raw = localStorage.getItem(KEY) || localStorage.getItem("finance_2027_v1");
+        const raw = localStorage.getItem(KEY) || localStorage.getItem("finance_2027_personal_v2") || localStorage.getItem("finance_2027_v1");
         if (!raw) return defaultState();
         const parsed = JSON.parse(raw);
         return { ...defaultState(), ...parsed, settings: { ...defaultState().settings, ...(parsed.settings || {}) } };
@@ -376,8 +411,42 @@
     }
 
     function saveState() { localStorage.setItem(KEY, JSON.stringify(state)); }
-    function fmt(n) { return `${Number(n || 0).toLocaleString("vi-VN")} ${state.settings.currency}`; }
+    function fmt(n) { return `${Math.round(Number(n || 0)).toLocaleString("vi-VN")} ${state.settings.currency}`; }
     function monthKey(mIdx) { return `${YEAR}-${String(mIdx + 1).padStart(2, "0")}`; }
+
+    function initMonthSelects() {
+      const s = document.getElementById("goalStartMonth");
+      const e = document.getElementById("goalEndMonth");
+      if (s && !s.options.length) {
+        const opts = MONTHS.map((m, i) => `<option value="${i}">Từ ${m}</option>`).join("");
+        const optsEnd = MONTHS.map((m, i) => `<option value="${i}">Đến ${m}</option>`).join("");
+        s.innerHTML = opts;
+        e.innerHTML = optsEnd;
+        s.value = 0;
+        e.value = 5;
+      }
+    }
+
+    function toggleGoalAutoFields() {
+      const isAuto = document.getElementById("goalMode").value === "auto";
+      document.getElementById("goalAutoFields").style.display = isAuto ? "block" : "none";
+    }
+
+    function getGoalAutoAmountForMonth(g, mIdx) {
+      if (g.mode !== "auto") return 0;
+      const start = Number(g.startMonth ?? 0);
+      const end = Number(g.endMonth ?? 11);
+      if (mIdx < start || mIdx > end) return 0;
+      return Math.max(0, Number(g.monthlyAuto || 0));
+    }
+
+    function getGoalEffectiveTotal(g, upToMonthIdx = 11) {
+      const manual = Math.max(0, Number(g.current || 0));
+      if (g.mode !== "auto") return manual;
+      let autoSum = 0;
+      for (let i = 0; i <= upToMonthIdx; i++) autoSum += getGoalAutoAmountForMonth(g, i);
+      return manual + autoSum;
+    }
 
     function switchTab(tab) {
       document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
@@ -391,7 +460,6 @@
       renderAll();
     }
 
-    // Chặn số âm / NaN để không bao giờ ra -34 CZK
     function getShiftSummary(mIdx) {
       const mk = monthKey(mIdx);
       const mData = state.shifts[mk] || { paid: false, days: {} };
@@ -536,9 +604,7 @@
         const pct = Math.min(100, Math.round((spent / Math.max(1, b.budget)) * 100));
         const over = spent > b.budget;
         return `<button type="button" class="plan-pill" onclick="openQuickDeduct('${b.key}')">
-          <span class="pill-top">
-            <span>${b.icon} <strong>${b.label}</strong></span>
-          </span>
+          <span>${b.icon} <strong>${b.label}</strong></span>
           <span class="pill-amt ${over ? "over" : ""}">${spent.toLocaleString("vi-VN")} / ${b.budget.toLocaleString("vi-VN")}</span>
           <span class="pill-mini-bar"><span class="pill-mini-fill ${over ? "over" : ""}" style="width:${pct}%"></span></span>
         </button>`;
@@ -548,16 +614,21 @@
     function addGoal() {
       const name = document.getElementById("goalName").value.trim();
       const target = Number(document.getElementById("goalTarget").value);
+      const mode = document.getElementById("goalMode").value;
+      const startMonth = Number(document.getElementById("goalStartMonth").value || 0);
+      const endMonth = Math.max(startMonth, Number(document.getElementById("goalEndMonth").value || startMonth));
+      const monthlyAuto = mode === "auto" ? Math.max(0, Number(document.getElementById("goalAutoMonthly").value || 0)) : 0;
       if (!name || !target) return;
-      state.goals.push({ id: Date.now(), name, current: 0, target });
+      state.goals.push({ id: Date.now(), name, current: 0, target, mode, startMonth, endMonth, monthlyAuto });
       document.getElementById("goalName").value = "";
       document.getElementById("goalTarget").value = "";
+      document.getElementById("goalAutoMonthly").value = "";
       saveState();
       renderAll();
     }
 
     function depositGoal(id) {
-      const amt = Number(prompt("Số tiền nạp thêm vào hũ (nhập số âm nếu rút bớt):"));
+      const amt = Number(prompt("Số tiền tự bỏ thêm vào hũ (nhập số âm nếu rút bớt):"));
       if (!amt) return;
       const g = state.goals.find(x => x.id === id);
       if (!g) return;
@@ -592,9 +663,18 @@
     }
 
     function renderGoals() {
+      initMonthSelects();
       const wrap = document.getElementById("goalsList");
+      const monthAutoTotal = state.goals.reduce((s, g) => s + getGoalAutoAmountForMonth(g, selectedMonth), 0);
+      document.getElementById("goalAutoSummary").textContent = `Tự động trừ ${MONTHS[selectedMonth]}: ${fmt(monthAutoTotal)}`;
+
       wrap.innerHTML = state.goals.map(g => {
-        const pct = Math.min(100, Math.round((Number(g.current || 0) / Math.max(1, g.target)) * 100));
+        const effective = getGoalEffectiveTotal(g, selectedMonth);
+        const pct = Math.min(100, Math.round((effective / Math.max(1, g.target)) * 100));
+        const rangeLabel = `${MONTHS[g.startMonth ?? 0]}–${MONTHS[g.endMonth ?? 11]}`;
+        const modeTag = g.mode === "auto"
+          ? `<span class="tag auto">Tự động trừ ${rangeLabel}: ${fmt(g.monthlyAuto)}/th</span>`
+          : `<span class="tag">Tự bỏ tiền · Dùng ${rangeLabel}</span>`;
         return `<div class="goal-item">
           <div class="row between">
             <strong>${g.name}</strong>
@@ -603,10 +683,11 @@
               <button class="del-btn" onclick="deleteGoal(${g.id})">Xóa</button>
             </div>
           </div>
+          <div class="goal-meta">${modeTag}</div>
           <div class="bar-bg"><div class="bar-fill" style="width:${pct}%"></div></div>
           <div class="row between">
-            <span class="muted">${fmt(g.current)} / ${fmt(g.target)}</span>
-            <button class="soft sm" onclick="depositGoal(${g.id})">+ Nạp / Rút</button>
+            <span class="muted">${fmt(effective)} / ${fmt(g.target)}</span>
+            <button class="soft sm" onclick="depositGoal(${g.id})">+ Bỏ tiền tay</button>
           </div>
         </div>`;
       }).join("");
@@ -649,18 +730,24 @@
 
       const mTx = state.transactions.filter(t => (t.date || "").startsWith(mk));
       const expSum = mTx.filter(t => t.type === "expense").reduce((s, t) => s + Number(t.amount || 0), 0);
-      const mDca = state.dca.filter(d => (d.date || "").startsWith(mk)).reduce((s, d) => s + Number(d.amount || 0), 0);
+      const mGoalAuto = state.goals.reduce((s, g) => s + getGoalAutoAmountForMonth(g, selectedMonth), 0);
+
+      const goalsTotal = state.goals.reduce((s, g) => s + getGoalEffectiveTotal(g, selectedMonth), 0);
+      const dcaTotal = state.dca.reduce((s, d) => s + Number(d.amount || 0), 0);
+      const lockedTotal = goalsTotal + dcaTotal;
 
       const canSpend = Number(state.settings.budget || 0) - expSum;
       const totalNetTx = state.transactions.reduce((s, t) => s + (t.type === "income" ? Number(t.amount) : -Number(t.amount)), 0);
-      const totalWealth = Number(state.settings.cash || 0) + totalNetTx;
+      const grossCash = Number(state.settings.cash || 0) + totalNetTx;
+      const freeCash = grossCash - lockedTotal;
       const estSal = getShiftSummary(selectedMonth).total;
 
       document.getElementById("homeMonthLabel").textContent = `Có thể tiêu trong tháng ${MONTHS[selectedMonth]}/2027`;
       document.getElementById("canSpendVal").textContent = fmt(canSpend);
-      document.getElementById("totalWealthVal").textContent = fmt(totalWealth);
+      document.getElementById("freeCashVal").textContent = fmt(freeCash);
+      document.getElementById("lockedBadge").textContent = `Đã trừ hũ/DCA: ${fmt(lockedTotal)}`;
       document.getElementById("monthExpenseVal").textContent = fmt(expSum);
-      document.getElementById("monthInvestVal").textContent = fmt(mDca);
+      document.getElementById("monthGoalVal").textContent = fmt(mGoalAuto);
       document.getElementById("estSalaryVal").textContent = fmt(estSal);
 
       renderQuickBuckets(mTx);
@@ -685,7 +772,7 @@
     }
 
     function resetTo2027Plan() {
-      if (!confirm("Đưa cài đặt về mặc định: 55.000 CZK tiền mặt, hạn mức 25.300 CZK và 3 hũ (Trả dì 100k, Học phí 95k, Gia hạn 65k)?")) return;
+      if (!confirm("Đưa cài đặt về mặc định: 55.000 CZK tiền mặt, hạn mức 25.300 CZK và 3 hũ (Trả dì 100k, Học phí 95k tự động T3–T6, Gia hạn 65k tự động T7–T9)?")) return;
       state = defaultState();
       saveState();
       renderSettingsForm();
